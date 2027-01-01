@@ -451,8 +451,32 @@ Use the following tokens for parsing and formatting. Note that they are **not** 
 .. [#t1] localization support for parsing and formatting
 .. [#t2] localization support only for formatting
 .. [#t3] the result is truncated to microseconds, with `half-to-even rounding <https://en.wikipedia.org/wiki/IEEE_floating_point#Roundings_to_nearest>`_.
-.. [#t4] timezone names from `tz database <https://www.iana.org/time-zones>`_ provided via dateutil package, note that abbreviations such as MST, PDT, BRST are unlikely to parse due to ambiguity. Use the full IANA zone name instead (Asia/Shanghai, Europe/London, America/Chicago etc).
+.. [#t4] When parsing with ``ZZZ``, use a full IANA time zone name such as
+   ``Asia/Baku``. When formatting, ``ZZZ`` returns the result of ``tzname()``,
+   which may be an abbreviation or a numeric label. Parsing that label can
+   fail or select a different time zone and change the instant.
+
 .. [#t5] this token cannot be used for parsing timestamps out of natural language strings due to compatibility reasons
+
+Saving a timestamp for later
++++++++++++++++++++++++++++++
+
+Use ``ZZ`` to include the numeric UTC offset. For offsets in whole minutes,
+the following format preserves the instant down to the microsecond:
+
+.. code-block:: python
+
+    >>> import arrow
+    >>> meeting = arrow.get(2026, 1, 1, 12, tzinfo="Asia/Baku")
+    >>> fmt = "YYYY-MM-DD HH:mm:ss.SSSSSS ZZ"
+    >>> text = meeting.format(fmt)
+    >>> text
+    '2026-01-01 12:00:00.000000 +04:00'
+    >>> arrow.get(text, fmt) == meeting
+    True
+
+An offset alone does not identify a time zone. For recurring meetings, save
+the IANA name separately so you can apply the zone's rules on future dates.
 
 Built-in Formats
 ++++++++++++++++
